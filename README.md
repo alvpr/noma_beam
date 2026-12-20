@@ -4,6 +4,10 @@
 
 MATLAB code for Figures 2–7 and Tables 1–4. The six figures closely follow the published plots. The main difference is the **sum-rate comparison in Table 2**, explained [below](#table-2-sum-rate-comparison). The proposed solution in that table agrees with the paper.
 
+## A little bit of Context
+This paper was published in 2023. In 2026, and with a little (much) help from Codex, I got back to the code to make it into something presentable. Along the way, I identified a bug when reproducing Table II, which is explained below. In short, it slightly affects the comparison (for that scenario) between optimizing the sum and the geometric mean of the rates, but the comparisons between NOMA and TDMA, the main contribution and focus of the paper, remain unchanged.
+
+
 ## Run
 
 Open this folder in MATLAB with Optimization Toolbox installed. Tested with MATLAB R2025b.
