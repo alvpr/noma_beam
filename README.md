@@ -68,10 +68,17 @@ The NF/FF ratios 1.114 and 1.048 reported alongside Figures 3 and 5 correspond t
 
 ### Table 2 sum-rate comparison
 
-| Scenario 2, S. Max. | R | R₁ | R₂ | g₁ | g₂ | a |
+**What changes in Section IV-B?** In scenario 2, the published sum-rate solution strongly favors user 2. In the reproduction, maximizing the sum and maximizing the geometric mean give nearly the same rate balance. Both select the minimum power ratio, a = 100. The paper's conclusion that sum-rate maximization drives a to its upper limit and severely penalizes user 1 does not hold for this scenario.
+
+| Scenario 2 | R | R₁ | R₂ | g₁ | g₂ | a |
 |---|---:|---:|---:|---:|---:|---:|
-| Paper | 1.77 | 0.27 | 11.55 | 1.68e−4 | 5.20e−4 | ≈7090 |
-| Reproduction | 5.871 | 5.297 | 6.507 | 6.275e−4 | 9.037e−5 | 100 |
+| Paper, S. Max. | 1.77 | 0.27 | 11.55 | 1.68e−4 | 5.20e−4 | ≈7090 |
+| Reproduction, S. Max. | 5.871 | 5.297 | 6.507 | 6.275e−4 | 9.037e−5 | 100 |
+| Reproduction, proposed | 5.872 | 5.309 | 6.494 | 6.363e−4 | 8.269e−5 | 100 |
+
+R is the geometric mean in every row, including S. Max. Switching from the proposed method to sum-rate maximization reduces R₁ by 0.012 and increases R₂ by 0.013 bps/Hz. The proposed method still achieves a slightly higher geometric mean, but the difference is less than 0.001 bps/Hz. The comparison with BF 1 in Table 2 and the NOMA versus TDMA comparisons in Tables 3 and 4 remain unchanged.
+
+#### Why the published gains are inconsistent
 
 The published gains cannot occur together under (11). Let U contain the two unit-normalized channel rows. For any feasible beam, the sum of the normalized gains satisfies
 
@@ -86,4 +93,10 @@ disp([sum([1.68e-4 5.20e-4]./s.gMax), norm(U,2)^2])
 disp([sum(s.sumLow.rates), sum(s.sumHigh.rates)])
 ```
 
-The two SQP starts yield sums of 11.804 and 11.658 bps/Hz at the lower and upper power-ratio limits, respectively. The larger sum occurs at a = 100. In this scenario the sum-rate solution therefore gives nearly the same rate balance as the proposed method. The pronounced fairness difference described for this comparison in Section IV-B is not reproduced. The proposed NOMA versus TDMA comparison in Tables 3 and 4 is unaffected.
+#### What explains the difference?
+
+Equation (5) uses the same gain g₁ in the desired signal and the residual interference. In an earlier MATLAB implementation, the optimizer stored the power ratio a before the real and imaginary beam weights. The residual-interference term read those weights one position too early, treating a as part of the beam. This inflated the interference estimate and made improving user 1's rate appear to have little value.
+
+Replaying that calculation reproduced a ≈ 7092 and R₂ ≈ 11.55 bps/Hz. Evaluating the resulting beam with (5) gave R₁ ≈ 0.010 bps/Hz, whereas Table 2 reports 0.27. **The indexing error explains only part of the row.** The origin of the remaining difference is unknown.
+
+Initialization also matters because the problem is nonconvex. With (5) implemented consistently, starting SQP at the paper's a_min = 100 gives a sum of 11.804 bps/Hz. Starting at a_max/2, as in the earlier implementation, leads to a_max and a lower sum of 11.658 bps/Hz. The repository checks both endpoints as initial values and retains the higher sum. Both solutions are saved as `s.sumLow` and `s.sumHigh`.
